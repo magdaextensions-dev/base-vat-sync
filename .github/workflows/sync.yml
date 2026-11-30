@@ -34,6 +34,16 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      # Gratisy za 0 (promocje 3+1 itp.) blokuja faktury w Symfonii - naprawa w Base.
+      # ZERO_DRY_RUN: "1" = tylko podglad w logu, "0" = zapisuje poprawki w Base.
+      # Blad tego kroku nie blokuje synchronizacji VAT (patrz ostatni krok).
+      - name: Napraw gratisy za 0
+        id: zero
+        continue-on-error: true
+        run: python3 zero_price_fix.py
+        env:
+          ZERO_DRY_RUN: "1"
+          BASELINKER_TOKEN: ${{ secrets.BASELINKER_TOKEN }}
       - name: Uruchom synchronizacje
         run: python3 sync.py
         env:
@@ -45,3 +55,8 @@ jobs:
           EHAIR_CLIENT_SECRET: ${{ secrets.EHAIR_CLIENT_SECRET }}
           HERFLOW_CLIENT_ID: ${{ secrets.HERFLOW_CLIENT_ID }}
           HERFLOW_CLIENT_SECRET: ${{ secrets.HERFLOW_CLIENT_SECRET }}
+      - name: Zglos blad naprawy gratisow
+        if: steps.zero.outcome == 'failure'
+        run: |
+          echo "Naprawa gratisow zakonczyla sie bledem - patrz krok 'Napraw gratisy za 0'"
+          exit 1
