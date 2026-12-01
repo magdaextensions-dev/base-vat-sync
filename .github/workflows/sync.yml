@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Gratisy za 0 (promocje 3+1 itp.) blokuja faktury w Symfonii - naprawa w Base.
-      # ZERO_DRY_RUN: "0" = tylko podglad w logu, "0" = zapisuje poprawki w Base.
+      # ZERO_DRY_RUN: "1" = tylko podglad w logu, "0" = zapisuje poprawki w Base.
       # Blad tego kroku nie blokuje synchronizacji VAT (patrz ostatni krok).
       - name: Napraw gratisy za 0
         id: zero
